@@ -1,0 +1,29 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+const routes = [
+  { path: '/login', name: 'Login', component: () => import('../components/Login.vue'), meta: { noAuth: true } },
+  { path: '/register', name: 'Register', component: () => import('../components/Register.vue'), meta: { noAuth: true } },
+  { path: '/', name: 'Home', component: () => import('../components/HomeFeed.vue') },
+  { path: '/space/:id', name: 'Space', component: () => import('../components/UserSpace.vue') },
+  { path: '/post/:id', name: 'PostDetail', component: () => import('../components/PostDetail.vue') },
+  { path: '/write', name: 'Write', component: () => import('../components/WritePost.vue') },
+  { path: '/settings', name: 'Settings', component: () => import('../components/Settings.vue') },
+  { path: '/messages', name: 'Messages', component: () => import('../components/Messages.vue') },
+  { path: '/drive', name: 'Drive', component: () => import('../components/Drive.vue') },
+  { path: '/plugins', name: 'PluginStore', component: () => import('../components/PluginStore.vue') },
+  { path: '/:pathMatch(.*)*', redirect: '/' },
+]
+
+const router = createRouter({ history: createWebHistory(), routes, scrollBehavior: () => ({ top: 0 }) })
+
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token')
+  if (to.meta.noAuth) {
+    if (token && (to.name === 'Login' || to.name === 'Register')) return next('/')
+    return next()
+  }
+  if (!token) return next('/login')
+  next()
+})
+
+export default router
