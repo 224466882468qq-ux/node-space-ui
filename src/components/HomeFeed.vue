@@ -116,7 +116,7 @@ async function loadPosts() {
     if (feedCategory.value) params.category = feedCategory.value
     const res = await api.get('/posts', { params })
     posts.value = res.list; hasMore.value = res.list.length >= 10
-  } catch (e) { ElMessage.error('加载失败') }
+  } catch (e) { console.error('loadPosts:', e); ElMessage.error('加载失败，请检查网络连接') }
   finally { loading.value = false }
 }
 
@@ -132,7 +132,7 @@ async function loadMore() {
     const res = await api.get('/posts', { params })
     posts.value.push(...res.list)
     hasMore.value = res.list.length >= 10
-  } catch { page.value-- }
+  } catch (e) { console.error('loadMore:', e); page.value-- }
   finally { loadingMore.value = false }
 }
 
@@ -145,7 +145,7 @@ async function toggleLike(post) {
     const res = await api.post(`/posts/${post.id}/like`)
     post.isLiked = res.liked
     post.likeCount = (post.likeCount || 0) + (res.liked ? 1 : -1)
-  } catch { ElMessage.error('操作失败') }
+  } catch (e) { console.error('toggleLike:', e); ElMessage.error('操作失败，请稍后再试') }
   finally { likingPosts.delete(post.id) }
 }
 

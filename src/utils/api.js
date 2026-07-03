@@ -8,7 +8,6 @@ api.interceptors.request.use(config => {
   return config
 })
 
-let redirecting = false
 api.interceptors.response.use(
   response => response.data,
   error => {
@@ -16,10 +15,8 @@ api.interceptors.response.use(
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       const path = window.location.pathname
-      if (!redirecting && path !== '/login' && path !== '/register') {
-        redirecting = true
-        setTimeout(() => { redirecting = false }, 3000)
-        window.location.href = '/login'
+      if (path !== '/login' && path !== '/register') {
+        window.location.replace('/login')
       }
     }
     return Promise.reject(error)

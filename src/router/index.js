@@ -26,14 +26,11 @@ router.beforeEach((to, from, next) => {
     return next()
   }
 
-  // 需要登录的页面 → 没有token就去登录
-  if (to.meta.requiresAuth) {
-    if (!token) return next('/login')
-    return next()
+  // 需要登录的页面 → 没有token先放行，由API拦截器处理401
+  if (to.meta.requiresAuth && !token) {
+    return next('/login')
   }
 
-  // 兜底：未知路由去登录
-  if (!token) return next('/login')
   next()
 })
 

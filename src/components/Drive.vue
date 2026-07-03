@@ -185,7 +185,7 @@ async function loadFiles() {
     activeDownloads.value = r.activeDownloads || 0
     maxConcurrent.value = r.maxConcurrent || 5
     downloadsExceeded.value = r.downloadsExceeded || false
-  } catch {}
+  } catch (e) { console.error('loadFiles:', e) }
 }
 
 // Upload
@@ -271,7 +271,7 @@ async function deleteFile(f) {
     await ElMessageBox.confirm('删除「' + f.originalName + '」？', '确认', { type: 'warning' })
     await api.delete('/drive/' + f.id)
     ElMessage.success('已删除'); loadFiles()
-  } catch {}
+  } catch (e) { if (e !== 'cancel' && e !== 'close') console.error('deleteFile:', e) }
 }
 
 async function deleteFolder() {
@@ -280,7 +280,7 @@ async function deleteFolder() {
     await ElMessageBox.confirm('删除整个「' + currentFolder.value.split('/').pop() + '」文件夹及 ' + files.length + ' 个文件？', '确认删除', { type: 'warning' })
     for (const f of files) await api.delete('/drive/' + f.id)
     currentFolder.value = ''; ElMessage.success('已删除'); loadFiles()
-  } catch {}
+  } catch (e) { if (e !== 'cancel' && e !== 'close') console.error('deleteFolder:', e) }
 }
 
 onMounted(loadFiles)

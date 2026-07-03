@@ -1,0 +1,35 @@
+:root {
+  /* Brand Colors */
+  --qzone-primary: #ff6b81;
+  --qzone-secondary: #ffd93d;
+  --qzone-primary-dark: #e55a6f;
+  --qzone-blue: #6bc5ff;
+
+  /* Background & Surface */
+  --qzone-bg: #f0f2f5;
+  --qzone-card: rgba(255, 255, 255, 0.85);
+  --surface-white: #fff;
+
+  /* Text */
+  --qzone-text: #1d1d1f;
+  --qzone-text-light: #86868b;
+  --qzone-text-muted: #999;
+  --qzone-text-weak: #bbb;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-round: 50%;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.04);
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+
+  /* Gradients */
+  --gradient-brand: linear-gradient(135deg, #ff6b81, #ff4471);
+  --gradient-warm: linear-gradient(135deg, #ff6b81, #ffd93d);
+  --gradient-cool: linear-gradient(135deg, #6bc5ff, #007aff);
+  --gradient-purple: linear-gradient(135deg, #667eea, #764ba2);
+}

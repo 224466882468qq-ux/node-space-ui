@@ -84,7 +84,7 @@ async function save() {
     // 强制全量更新 authStore + localStorage，确保背景不丢失
     authStore.updateUser({ nickname: form.nickname, bio: form.bio, avatar: form.avatar, cover: form.cover, wallpaper: form.wallpaper, wallpaper_opacity: form.wallpaperOpacity })
     ElMessage.success('保存成功')
-  } catch (e) { ElMessage.error('保存失败') }
+  } catch (e) { console.error('save:', e); ElMessage.error('保存失败') }
   finally { saving.value = false }
 }
 

@@ -77,11 +77,11 @@ const loading = ref(false)
 const showForm = ref(false)
 const form = reactive({ username: '', password: '' })
 
-// 快速免密登录
+// 演示账号（仅展示，需手动输入登录）
 const quickAccounts = [
-  { username: 'zhangsan', password: '123456', nickname: '百世', role: '普通用户', color: 'linear-gradient(135deg, #ff6b81, #ffd93d)' },
-  { username: 'lisi',     password: '123456', nickname: '李四', role: '普通用户', color: 'linear-gradient(135deg, #6bc5ff, #007aff)' },
-  { username: 'xiaomei',  password: '123456', nickname: '旗孔如风', role: '普通用户', color: 'linear-gradient(135deg, #a78bfa, #7c5cfc)' },
+  { username: 'zhangsan', nickname: '百世', role: '普通用户', color: 'linear-gradient(135deg, #ff6b81, #ffd93d)' },
+  { username: 'lisi',     nickname: '李四', role: '普通用户', color: 'linear-gradient(135deg, #6bc5ff, #007aff)' },
+  { username: 'xiaomei',  nickname: '旗孔如风', role: '普通用户', color: 'linear-gradient(135deg, #a78bfa, #7c5cfc)' },
 ]
 
 function rand(seed, type) {
@@ -89,16 +89,10 @@ function rand(seed, type) {
   return Math.floor((x - Math.floor(x)) * 100)
 }
 
-async function quickLogin(acc) {
-  loading.value = true
-  try {
-    const res = await api.post('/auth/login', { username: acc.username, password: acc.password })
-    authStore.setAuth(res.token, res.user)
-    ElMessage.success(`欢迎回来，${res.user.nickname}！`)
-    router.push('/')
-  } catch (e) {
-    ElMessage.error(e.response?.data?.error || '登录失败')
-  } finally { loading.value = false }
+function quickLogin(acc) {
+  // 填好用户名，切换到表单让用户输入密码
+  form.username = acc.username
+  showForm.value = true
 }
 
 async function handleLogin() {

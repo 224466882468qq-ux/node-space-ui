@@ -8,7 +8,7 @@
       </router-link>
       <div class="author-info">
         <router-link :to="'/space/' + post.user.id" class="author-name" @click.stop>{{ post.user.nickname || post.user.username }}</router-link>
-        <span class="post-time">{{ formatTime(post.createdAt) }}<span class="post-views" v-if="post.viewCount"> · 👁️ {{ post.viewCount }}</span></span>
+        <span class="post-time">{{ formatFullDate(post.createdAt) }}<span class="post-views" v-if="post.viewCount"> · 👁️ {{ post.viewCount }}</span></span>
       </div>
       <span class="post-type-tag" :class="post.type">{{ post.type === 'moment' ? '说说' : '日志' }}</span>
       <span class="post-pending-tag" v-if="post.status === 'pending'">⏳ 审核中</span>
@@ -74,6 +74,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import api from '../utils/api'
+import { formatFullDate } from '../utils/time'
 
 const props = defineProps({
   post: { type: Object, required: true, default: () => ({ user: {}, content: '', images: [], viewCount: 0, likeCount: 0, commentCount: 0, createdAt: null, type: 'moment' }) }
@@ -143,12 +144,6 @@ async function deletePost() {
     ElMessage.success('已删除')
     emit('deleted', props.post.id)
   } catch {}
-}
-
-function formatTime(t) {
-  if (!t) return ''
-  const d = new Date(t)
-  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`
 }
 
 const lightboxUrl = ref(null)

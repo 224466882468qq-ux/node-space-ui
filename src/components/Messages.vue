@@ -15,7 +15,7 @@
             <span class="msg-type-tag">{{ n.type === 'like' ? '帖子' : '评论' }}</span>
           </div>
           <div class="msg-content" v-if="n.content">{{ n.content }}</div>
-          <div class="msg-time">{{ formatTime(n.createdAt) }}</div>
+          <div class="msg-time">{{ formatRelativeTime(n.createdAt) }}</div>
         </div>
       </div>
     </div>
@@ -31,6 +31,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../utils/api'
+import { formatRelativeTime } from '../utils/time'
 
 const router = useRouter()
 const notifications = ref([])
@@ -40,14 +41,6 @@ async function loadNotifications() {
 }
 
 function goPost(id) { if (id) router.push('/post/' + id) }
-function formatTime(t) {
-  if (!t) return ''
-  const d = new Date(t), now = new Date(), diff = now - d
-  if (diff < 60000) return '刚刚'
-  if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前'
-  if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前'
-  return `${d.getMonth() + 1}月${d.getDate()}日`
-}
 
 onMounted(loadNotifications)
 </script>

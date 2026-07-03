@@ -50,7 +50,7 @@
           <div class="chat-empty" v-if="!msgs.length">打个招呼开始聊天吧 👋</div>
           <div v-for="m in msgs" :key="m.id" class="chat-msg" :class="{ mine: m.sender_id === authStore.userId }">
             <div class="msg-bubble">{{ m.content }}</div>
-            <div class="msg-time">{{ fmtTime(m.created_at) }}</div>
+            <div class="msg-time">{{ formatChatTime(m.created_at) }}</div>
           </div>
         </div>
 
@@ -68,6 +68,7 @@
 import { ref, computed, watch, nextTick, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import api from '../utils/api'
+import { formatChatTime } from '../utils/time'
 
 const props = defineProps({ target: Object, contacts: { type: Array, default: () => [] } })
 const emit = defineEmits(['close', 'switch'])
@@ -118,16 +119,6 @@ async function send() {
     await nextTick()
     scrollBottom()
   } catch {}
-}
-
-function fmtTime(t) {
-  if (!t) return ''
-  const d = new Date(t), now = new Date(), diff = now - d
-  if (diff < 6e4) return '刚刚'
-  if (diff < 36e5) return Math.floor(diff / 6e4) + '分钟前'
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  if (d >= today) return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0')
-  return (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0')
 }
 
 watch(() => props.target, (t) => {

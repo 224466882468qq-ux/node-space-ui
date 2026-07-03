@@ -78,17 +78,13 @@ async function getLocation() {
   })
 }
 
-// 通过IP获取城市名（中文）
+// 通过后端代理获取城市名（避免前端直接调用第三方IP服务）
 async function fetchCityByIP() {
   try {
-    // 获取自己的公网IP
-    const ipResp = await fetch('https://api.ipify.org?format=json')
-    const { ip } = await ipResp.json()
-    // 传给后端用 ip-api.com?lang=zh-CN 查询中文名
-    const res = await api.get('/weather/iploc', { params: { ip } })
+    const res = await api.get('/weather/iploc')
     const d = res.display || res.city
     if (d) { city.value = d; cityInput.value = d }
-  } catch {}
+  } catch (e) { console.error('fetchCityByIP:', e) }
 }
 
 async function fetchWeatherByCoords(lat, lon) {

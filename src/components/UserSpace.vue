@@ -7,7 +7,7 @@
     </div>
     <!-- Profile card -->
     <div class="profile-card">
-      <div class="avatar-wrap" :class="{ 'is-self': isSelf }" @click="isSelf && $refs.avatarInput.click()" :title="isSelf ? '点击更换头像' : ''">
+      <div class="avatar-wrap" :class="{ 'is-self': isSelf }" @click="isSelf && avatarInput?.click()" :title="isSelf ? '点击更换头像' : ''">
         <img v-if="user.avatar" :src="user.avatar" class="avatar" />
         <span v-else class="avatar-text">{{ (user.nickname || user.username)[0] }}</span>
         <div class="avatar-hover-edit" v-if="isSelf">📷</div>
@@ -53,7 +53,7 @@
           <div class="board-body">
             <div class="board-header">
               <strong>{{ m.user?.nickname || m.user?.username }}</strong>
-              <small>{{ fmtBoardTime(m.createdAt) }}</small>
+              <small>{{ formatShortDate(m.createdAt) }}</small>
             </div>
             <div class="board-content">{{ m.content }}</div>
           </div>
@@ -82,6 +82,7 @@ import { ref, computed, onMounted, onUnmounted, watch, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import api from '../utils/api'
+import { formatShortDate } from '../utils/time'
 import { ElMessage } from 'element-plus'
 import PostCard from './PostCard.vue'
 
@@ -98,6 +99,7 @@ const boardMessages = ref([])
 const boardText = ref('')
 const boardPostId = ref(null)
 
+const avatarInput = ref(null)
 const setSpaceWallpaper = inject('setSpaceWallpaper', () => {})
 
 async function loadBoard() {
@@ -121,14 +123,6 @@ async function sendBoardMsg() {
     boardMessages.value.push(c)
     boardText.value = ''
   } catch (e) { ElMessage.error('留言失败') }
-}
-
-function fmtBoardTime(t) {
-  if (!t) return ''
-  const d = new Date(t), diff = Date.now() - d
-  if (diff < 3600000) return Math.floor(diff/60000) + '分钟前'
-  if (diff < 86400000) return Math.floor(diff/3600000) + '小时前'
-  return (d.getMonth()+1) + '月' + d.getDate() + '日'
 }
 
 async function onAvatarChange(e) {

@@ -31,7 +31,7 @@
       <button class="like-action" :class="{ liked: post.isLiked }" @click="toggleLike">
         {{ post.isLiked ? '❤️' : '🤍' }} {{ post.likeCount || 0 }}
       </button>
-      <span class="detail-meta">{{ post.viewCount }} 次浏览 · {{ fmtTime(post.createdAt) }}</span>
+      <span class="detail-meta">{{ post.viewCount }} 次浏览 · {{ formatRelativeTime(post.createdAt) }}</span>
     </div>
 
     <!-- Comments -->
@@ -65,12 +65,12 @@
                   <span class="sub-at">@{{ sub.replyTo?.nickname || sub.replyTo?.username || c.user?.nickname }}</span>
                   <span class="comment-colon">：</span>
                   <span class="comment-text">{{ sub.content }}</span>
-                  <span class="comment-time sub-time">{{ fmtTime(sub.createdAt) }}</span>
+                  <span class="comment-time sub-time">{{ formatRelativeTime(sub.createdAt) }}</span>
                 </div>
               </div>
 
               <div class="comment-foot">
-                <span class="comment-time">{{ fmtTime(c.createdAt) }}</span>
+                <span class="comment-time">{{ formatRelativeTime(c.createdAt) }}</span>
                 <button class="reply-link" @click="startReply(c)">回复</button>
               </div>
             </div>
@@ -97,6 +97,14 @@
       </div>
     </div>
 
+    <!-- 图片灯箱 -->
+    <Teleport to="body">
+      <div class="lightbox-overlay" v-if="lightboxUrl" @click="closeLightbox">
+        <img :src="lightboxUrl" @click.stop />
+        <button class="lightbox-close" @click="closeLightbox">✕</button>
+      </div>
+    </Teleport>
+
     <!-- 未登录提示 -->
     <div class="comments-section" v-else>
       <h3>评论</h3>
@@ -112,6 +120,7 @@ import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import api from '../utils/api'
+import { formatRelativeTime } from '../utils/time'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const route = useRoute()
@@ -137,13 +146,13 @@ const replyTargetName = computed(() => {
   return c?.user?.nickname || c?.user?.username || ''
 })
 
-// 构建回复引用关系
+// 构建回复引用关系（返回新对象，不修改原始数据）
 const resolvedComments = computed(() => {
   const map = {}
   comments.value.forEach(c => { map[c.id] = c })
   return comments.value.map(c => {
     if (c.parentId && map[c.parentId]) {
-      c.replyTo = map[c.parentId].user
+      return { ...c, replyTo: map[c.parentId].user }
     }
     return c
   })
@@ -184,7 +193,7 @@ async function sendMsg() {
     comments.value.push(c)
     inputText.value = ''
     replyingTo.value = null
-  } catch { ElMessage.error('发送失败') }
+  } catch (e) { console.error('sendMsg:', e); ElMessage.error('发送失败') }
 }
 
 onMounted(async () => {
@@ -192,7 +201,7 @@ onMounted(async () => {
     const p = await api.get(`/posts/${route.params.id}`)
     post.value = p
     if (typeof p.isLiked === 'boolean') post.value.isLiked = p.isLiked
-  } catch { ElMessage.error('帖子不存在') }
+  } catch (e) { console.error('loadPost:', e); ElMessage.error('帖子不存在或已被删除') }
   try { comments.value = await api.get(`/posts/${route.params.id}/comments`) } catch {}
 })
 
@@ -205,16 +214,12 @@ async function toggleLike() {
   } catch {}
 }
 
-function fmtTime(t) {
-  if (!t) return ''
-  const d = new Date(t), now = new Date(), diff = now - d
-  if (diff < 60000) return '刚刚'
-  if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前'
-  if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前'
-  return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`
+function preview(url) {
+  lightboxUrl.value = url
 }
 
-function preview(url) { window.open(url) }
+const lightboxUrl = ref(null)
+function closeLightbox() { lightboxUrl.value = null }
 
 async function deletePost() {
   try {
@@ -307,6 +312,23 @@ async function deletePost() {
 .bar-input-row input:focus { border-color: #3b5998; background: #fff; }
 .bar-input-row button { padding: 7px 18px; border: none; border-radius: 18px; background: #3b5998; color: #fff; font-size: 13px; cursor: pointer; }
 .bar-input-row button:disabled { opacity: 0.4; }
+
+/* 图片灯箱 */
+.lightbox-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center;
+  cursor: zoom-out;
+}
+.lightbox-overlay img {
+  max-width: 92vw; max-height: 90vh; object-fit: contain; border-radius: 8px; cursor: default;
+}
+.lightbox-close {
+  position: absolute; top: 20px; right: 20px;
+  border: none; background: rgba(255,255,255,0.15); color: #fff;
+  width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.lightbox-close:hover { background: rgba(255,255,255,0.3); }
 
 @media (max-width: 767px) {
   .detail-content { padding: 16px; font-size: 15px; }
